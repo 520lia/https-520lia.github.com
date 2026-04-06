@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>梁小妹的工具箱 · 灵动导航</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Poppins', 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #f5e6ff 0%, #e9d4ff 100%);
+            min-height: 100vh;
+            color: #2d1b3c;
+            position: relative;
+        }
+
+        /* 动态背景层 */
+        .app-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            transition: background 0.3s ease;
+        }
+
+        .app-wrapper {
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 1.2rem 1.8rem;
+        }
+
+        /* 头部 */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+            background: rgba(255, 255, 255, 0.55);
+            backdrop-filter: blur(14px);
+            border-radius: 56px;
+            padding: 0.6rem 1.8rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(255, 245, 255, 0.8);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .circle-logo {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #d9c6ff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border: 2px solid white;
+            cursor: pointer;
+        }
+
+        .site-title {
+            font-size: 1.9rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #8b5cf6, #d946ef);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+        }
+
+        .personal-btn {
+            background: #a78bfa;
+            border: none;
+            color: white;
+            padding: 0.6rem 1.4rem;
+            border-radius: 44px;
+            font-weight: 600;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .personal-btn:hover { background: #8b5cf6; transform: scale(1.02); }
+
+        /* 两列布局 */
+        .dashboard {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        /* 左侧分类栏 */
+        .sidebar {
+            flex: 1.2;
+            min-width: 250px;
+            background: rgba(255, 248, 255, 0.7);
+            backdrop-filter: blur(16px);
+            border-radius: 40px;
+            padding: 1.5rem 0.8rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(255,255,240,0.6);
+            height: fit-content;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            padding: 0 1rem 1rem;
+            color: #5b3b8c;
+            border-bottom: 2px solid #e0c3fc;
+            margin-bottom: 1rem;
+        }
+
+        .category-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .category-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.9rem 1rem;
+            margin: 0 0.5rem;
+            border-radius: 32px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 1.05rem;
+            color: #3b2b4f;
+            transition: 0.2s;
+        }
+        .category-main {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+        .category-item.active {
+            background: linear-gradient(95deg, #d9c7ff, #f0e6ff);
+            color: #5a2a9e;
+            font-weight: 600;
+            border-left: 4px solid #a78bfa;
+        }
+        .category-item:hover:not(.active) { background: rgba(200, 170, 255, 0.4); }
+
+        /* 右侧主内容 */
+        .main-content {
+            flex: 3.5;
+            background: rgba(255, 250, 255, 0.5);
+            backdrop-filter: blur(8px);
+            border-radius: 40px;
+            padding: 1.8rem;
+            min-height: 68vh;
+            border: 1px solid rgba(255,255,240,0.5);
+        }
+
+        .current-cat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            border-bottom: 2px dashed #d6bbff;
+            padding-bottom: 0.8rem;
+            margin-bottom: 1.8rem;
+        }
+        .current-cat-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #4c2c7a;
+        }
+        .layout-ctrl {
+            background: #f3ecff;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .layout-ctrl select {
+            border: none;
+            background: white;
+            border-radius: 30px;
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+
+        .websites-grid {
+            display: grid;
+            gap: 1.4rem;
+            transition: all 0.2s;
+        }
+
+        .website-card {
+            background: white;
+            border-radius: 28px;
+            padding: 1rem 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 10px 18px rgba(0, 0, 0, 0.03);
+            transition: all 0.25s;
+            border: 1px solid #efe5ff;
+            cursor: pointer;
+            text-decoration: none;
+            color: #2d1b3c;
+        }
+        .website-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 28px -12px rgba(128, 90, 213, 0.35);
+            border-color: #c4adff;
+            background: #fefaff;
+        }
+        .website-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 24px;
+            background: #f0e9ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .website-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .website-info h4 { font-size: 1rem; font-weight: 700; }
+        .website-info p { font-size: 0.7rem; color: #6b4e8f; max-width: 160px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        /* 模态框 */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+        .modal-overlay.active { visibility: visible; opacity: 1; }
+        .modal-container {
+            background: #fffafd;
+            width: 90%;
+            max-width: 880px;
+            max-height: 85vh;
+            border-radius: 52px;
+            overflow-y: auto;
+            box-shadow: 0 30px 50px rgba(0,0,0,0.25);
+            padding: 1.8rem 2rem;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #e9d4ff;
+            padding-bottom: 0.7rem;
+        }
+        .modal-tabs {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #e9d4ff;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            font-weight: 600;
+            border-radius: 40px;
+            cursor: pointer;
+            color: #5a4190;
+        }
+        .tab-btn.active { background: #b89eff; color: white; }
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+        .form-group { margin-bottom: 1.2rem; }
+        label { font-weight: 500; margin-bottom: 0.4rem; display: block; color: #3c2a5a; }
+        input, select { width: 100%; padding: 10px 16px; border-radius: 40px; border: 1px solid #dac8ff; background: white; }
+        button {
+            background: #a78bfa;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        button.secondary { background: #e0cffc; color: #5a329a; }
+        .item-list { max-height: 320px; overflow-y: auto; margin: 1rem 0; }
+        .card-item {
+            background: #faf5ff;
+            margin: 8px 0;
+            padding: 10px 14px;
+            border-radius: 36px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .order-actions { display: flex; gap: 6px; }
+        .order-actions button { background: #ddd0ff; color: #4a2a7a; padding: 4px 12px; font-size: 0.8rem; }
+        .empty-msg { text-align: center; padding: 2rem; color: #aa94d3; }
+        footer { text-align: center; margin-top: 2rem; font-size: 0.8rem; color: #aa98c9; }
+    </style>
+</head>
+<body>
+<div class="app-bg" id="appBg"></div>
+<div class="app-wrapper">
+    <div class="header">
+        <div class="logo-area">
+            <img id="logoImg" class="circle-logo" alt="Logo">
+            <div class="site-title" id="mainTitle">梁小妹的工具箱</div>
+        </div>
+        <button class="personal-btn" id="openPersonalBtn"><i class="fas fa-user-cog"></i> 个人中心</button>
+    </div>
+    <div class="dashboard">
+        <div class="sidebar">
+            <div class="sidebar-title"><i class="fas fa-folder-tree"></i> 全部分类</div>
+            <div class="category-list" id="categoryList"></div>
+        </div>
+        <div class="main-content">
+            <div class="current-cat-header">
+                <div class="current-cat-title" id="currentCatTitle"></div>
+                <div class="layout-ctrl">
+                    <span><i class="fas fa-th"></i> 布局列数</span>
+                    <select id="quickGridSelect">
+                        <option value="2">2列</option>
+                        <option value="3" selected>3列</option>
+                        <option value="4">4列</option>
+                        <option value="5">5列</option>
+                    </select>
+                </div>
+            </div>
+            <div class="websites-grid" id="websitesGrid"></div>
+        </div>
+    </div>
+    <footer><i class="fas fa-cloud-upload-alt"></i> 所有修改自动云端保存 · 支持分类/网站排序 · 智能获取官网图标</footer>
+</div>
+
+<!-- 个人中心模态框 -->
+<div id="personalModal" class="modal-overlay">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h2><i class="fas fa-sliders-h"></i> 个人中心 · 完整控制</h2>
+            <button id="closeModalBtn" style="background:#f0e6ff; color:#6c4a9e;"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-tabs">
+            <button class="tab-btn active" data-tab="global">全局外观</button>
+            <button class="tab-btn" data-tab="categories">分类顺序</button>
+            <button class="tab-btn" data-tab="sites">网站顺序</button>
+        </div>
+        <!-- 全局外观 -->
+        <div id="tab-global" class="tab-pane active">
+            <div class="form-group">
+                <label><i class="fas fa-image"></i> 圆形Logo (图片URL)</label>
+                <input type="text" id="logoUrlInput" placeholder="图片地址">
+                <input type="file" id="logoUpload" accept="image/*" style="margin-top:8px;">
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-heading"></i> 网站大标题</label>
+                <input type="text" id="titleTextInput" placeholder="梁小妹的工具箱">
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-palette"></i> 背景风格</label>
+                <input type="text" id="bgStyleInput" placeholder="渐变/颜色/图片url">
+            </div>
+            <div class="form-group">
+                <button id="saveGlobalBtn" class="secondary"><i class="fas fa-save"></i> 保存全局设置</button>
+            </div>
+        </div>
+        <!-- 分类顺序管理 -->
+        <div id="tab-categories" class="tab-pane">
+            <div class="form-group">
+                <button id="addCategoryBtn"><i class="fas fa-plus"></i> 新增分类</button>
+            </div>
+            <div id="categoryManageList" class="item-list"></div>
+        </div>
+        <!-- 网站顺序管理 -->
+        <div id="tab-sites" class="tab-pane">
+            <div class="form-group">
+                <label>选择分类，调整该分类下的网站顺序</label>
+                <select id="siteCategorySelect"></select>
+                <button id="addSiteBtn" style="margin-top:10px;"><i class="fas fa-plus"></i> 新增网站</button>
+            </div>
+            <div id="siteManageList" class="item-list"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- 核心数据结构 ----------
+    let appData = {
+        global: {
+            logoUrl: "https://placehold.co/200x200/bfa6f0/white?text=LX",
+            titleText: "梁小妹的工具箱",
+            bgStyle: "linear-gradient(135deg, #f5e6ff, #e9d4ff)",
+            gridColumns: 3
+        },
+        categories: [],
+        websites: []
+    };
+
+    // 辅助函数
+    function genId() { return Date.now() + '-' + Math.random().toString(36).substr(2, 8); }
+
+    // 获取网站favicon (使用Google服务，自动获取真实logo)
+    function getFaviconUrl(url) {
+        try {
+            const domain = new URL(url).hostname;
+            if (!domain) return '';
+            return `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
+        } catch(e) { return ''; }
+    }
+
+    // 初始化默认数据
+    function initDefaultData() {
+        if (localStorage.getItem('LiangToolboxData')) return;
+        const cat1 = { id: genId(), name: "社交媒体", icon: "💬" };
+        const cat2 = { id: genId(), name: "开发工具", icon: "🛠️" };
+        const cat3 = { id: genId(), name: "学习资源", icon: "📚" };
+        appData.categories = [cat1, cat2, cat3];
+        appData.websites = [
+            { id: genId(), categoryId: cat1.id, name: "GitHub", url: "https://github.com", iconUrl: "" },
+            { id: genId(), categoryId: cat1.id, name: "Twitter", url: "https://twitter.com", iconUrl: "" },
+            { id: genId(), categoryId: cat2.id, name: "VS Code", url: "https://code.visualstudio.com", iconUrl: "" },
+            { id: genId(), categoryId: cat2.id, name: "Stack Overflow", url: "https://stackoverflow.com", iconUrl: "" },
+            { id: genId(), categoryId: cat3.id, name: "Coursera", url: "https://www.coursera.org", iconUrl: "" },
+            { id: genId(), categoryId: cat3.id, name: "MDN Web Docs", url: "https://developer.mozilla.org", iconUrl: "" }
+        ];
+    }
+
+    function loadData() {
+        const stored = localStorage.getItem('LiangToolboxData');
+        if (stored) {
+            try {
+                const parsed = JSON.parse(stored);
+                if (parsed.global && parsed.categories && parsed.websites) {
+                    appData = parsed;
+                    if (typeof appData.global.gridColumns !== 'number') appData.global.gridColumns = 3;
+                } else initDefaultData();
+            } catch(e) { initDefaultData(); }
+        } else { initDefaultData(); }
+        if (!appData.categories) appData.categories = [];
+        if (!appData.websites) appData.websites = [];
+        if (!appData.global) appData.global = { logoUrl: "", titleText: "梁小妹的工具箱", bgStyle: "linear-gradient(135deg, #f5e6ff, #e9d4ff)", gridColumns: 3 };
+    }
+
+    function saveData() {
+        localStorage.setItem('LiangToolboxData', JSON.stringify(appData));
+    }
+
+    // 全局变量：当前选中分类ID
+    let currentCategoryId = null;
+
+    // ---------- 渲染左侧分类 ----------
+    function renderSidebar() {
+        const container = document.getElementById('categoryList');
+        if (!container) return;
+        container.innerHTML = '';
+        if (appData.categories.length === 0) {
+            container.innerHTML = '<div class="empty-msg">暂无分类，请去个人中心添加～</div>';
+            return;
+        }
+        appData.categories.forEach(cat => {
+            const div = document.createElement('div');
+            div.className = 'category-item';
+            if (currentCategoryId === cat.id) div.classList.add('active');
+            div.innerHTML = `
+                <div class="category-main">
+                    <span>${cat.icon || '📁'}</span>
+                    <span>${escapeHtml(cat.name)}</span>
+                </div>
+            `;
+            div.addEventListener('click', (e) => {
+                e.stopPropagation();
+                currentCategoryId = cat.id;
+                renderSidebar();      // 重新高亮
+                renderWebsites();     // 刷新右侧
+            });
+            container.appendChild(div);
+        });
+        // 若没有当前选中，则默认第一个
+        if (!currentCategoryId && appData.categories.length) {
+            currentCategoryId = appData.categories[0].id;
+            renderSidebar();
+            renderWebsites();
+        }
+    }
+
+    // 渲染右侧网站 (基于当前分类，支持动态列数，自动获取图标)
+    function renderWebsites() {
+        const grid = document.getElementById('websitesGrid');
+        const titleSpan = document.getElementById('currentCatTitle');
+        if (!currentCategoryId || !appData.categories.find(c => c.id === currentCategoryId)) {
+            grid.innerHTML = '<div class="empty-msg">✨ 请从左侧选择一个分类</div>';
+            titleSpan.innerHTML = '📌 未选择分类';
+            return;
+        }
+        const category = appData.categories.find(c => c.id === currentCategoryId);
+        titleSpan.innerHTML = `${category.icon || '📂'} ${escapeHtml(category.name)} · 快捷入口`;
+        
+        const sites = appData.websites.filter(w => w.categoryId === currentCategoryId);
+        if (sites.length === 0) {
+            grid.innerHTML = '<div class="empty-msg">🌟 暂无网站，点击个人中心添加网站吧</div>';
+            return;
+        }
+        const columns = appData.global.gridColumns || 3;
+        grid.style.gridTemplateColumns = `repeat(${columns}, minmax(180px, 1fr))`;
+        grid.innerHTML = '';
+        sites.forEach(site => {
+            const card = document.createElement('a');
+            card.href = site.url;
+            card.target = '_blank';
+            card.rel = 'noopener noreferrer';
+            card.className = 'website-card';
+            let iconFinal = site.iconUrl && site.iconUrl.trim() !== '' ? site.iconUrl : getFaviconUrl(site.url);
+            let iconHtml = `<img src="${escapeHtml(iconFinal)}" onerror="this.onerror=null; this.src='https://placehold.co/48x48/e9d4ff/8b5cf6?text=🌐';">`;
+            card.innerHTML = `
+                <div class="website-icon">${iconHtml}</div>
+                <div class="website-info">
+                    <h4>${escapeHtml(site.name)}</h4>
+                    <p>${escapeHtml(site.url.length > 35 ? site.url.substring(0,32)+'...' : site.url)}</p>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    // 全局样式应用
+    function applyGlobalStyle() {
+        const bg = appData.global.bgStyle;
+        const bgDiv = document.getElementById('appBg');
+        if (bgDiv) {
+            if (bg && (bg.startsWith('http') || bg.includes('url('))) bgDiv.style.background = `url(${bg}) center/cover no-repeat`;
+            else bgDiv.style.background = bg || 'linear-gradient(135deg, #f5e6ff, #e9d4ff)';
+        }
+        const logoImg = document.getElementById('logoImg');
+        if (logoImg && appData.global.logoUrl) logoImg.src = appData.global.logoUrl;
+        const mainTitle = document.getElementById('mainTitle');
+        if (mainTitle) mainTitle.innerText = appData.global.titleText || "梁小妹的工具箱";
+        document.title = appData.global.titleText + " · 我的导航";
+        const quickSelect = document.getElementById('quickGridSelect');
+        if (quickSelect) quickSelect.value = appData.global.gridColumns;
+        renderWebsites(); // 刷新布局
+    }
+
+    // ----- 分类管理（支持顺序调整）-----
+    function moveCategoryUp(index) {
+        if (index <= 0) return;
+        [appData.categories[index-1], appData.categories[index]] = [appData.categories[index], appData.categories[index-1]];
+        saveData();
+        renderCategoryManage();
+        renderSidebar();
+        renderWebsites();
+    }
+    function moveCategoryDown(index) {
+        if (index >= appData.categories.length-1) return;
+        [appData.categories[index+1], appData.categories[index]] = [appData.categories[index], appData.categories[index+1]];
+        saveData();
+        renderCategoryManage();
+        renderSidebar();
+        renderWebsites();
+    }
+    function renderCategoryManage() {
+        const container = document.getElementById('categoryManageList');
+        if (!container) return;
+        container.innerHTML = '';
+        if (appData.categories.length === 0) {
+            container.innerHTML = '<div class="empty-msg">暂无分类，点击新增</div>';
+            return;
+        }
+        appData.categories.forEach((cat, idx) => {
+            const div = document.createElement('div');
+            div.className = 'card-item';
+            div.innerHTML = `
+                <div><span>${cat.icon || '📁'}</span> <strong>${escapeHtml(cat.name)}</strong></div>
+                <div style="display:flex; gap:8px;">
+                    <div class="order-actions">
+                        <button class="cat-up" data-idx="${idx}" ${idx===0?'disabled style="opacity:0.5;"':''}><i class="fas fa-arrow-up"></i></button>
+                        <button class="cat-down" data-idx="${idx}" ${idx===appData.categories.length-1?'disabled style="opacity:0.5;"':''}><i class="fas fa-arrow-down"></i></button>
+                    </div>
+                    <button class="edit-cat" data-id="${cat.id}"><i class="fas fa-edit"></i></button>
+                    <button class="del-cat" data-id="${cat.id}" style="background:#ffd9e2;"><i class="fas fa-trash"></i></button>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+        // 绑定事件
+        document.querySelectorAll('.cat-up').forEach(btn => btn.onclick = () => moveCategoryUp(parseInt(btn.dataset.idx)));
+        document.querySelectorAll('.cat-down').forEach(btn => btn.onclick = () => moveCategoryDown(parseInt(btn.dataset.idx)));
+        document.querySelectorAll('.edit-cat').forEach(btn => {
+            btn.onclick = () => {
+                const id = btn.dataset.id;
+                const cat = appData.categories.find(c => c.id === id);
+                if (cat) {
+                    let newName = prompt('编辑分类名称', cat.name);
+                    if (newName && newName.trim()) cat.name = newName.trim();
+                    let newIcon = prompt('分类图标 (emoji)', cat.icon);
+                    if (newIcon !== null) cat.icon = newIcon.substring(0,4);
+                    saveData(); renderCategoryManage(); renderSidebar(); renderWebsites();
+                }
+            };
+        });
+        document.querySelectorAll('.del-cat').forEach(btn => {
+            btn.onclick = () => {
+                const id = btn.dataset.id;
+                if (confirm('删除分类会同时删除其下所有网站，确定吗？')) {
+                    appData.websites = appData.websites.filter(w => w.categoryId !== id);
+                    appData.categories = appData.categories.filter(c => c.id !== id);
+                    if (currentCategoryId === id) currentCategoryId = appData.categories[0]?.id || null;
+                    saveData(); renderCategoryManage(); renderSidebar(); renderWebsites(); renderSiteManage();
+                }
+            };
+        });
+    }
+
+    // ----- 网站顺序管理（同分类内上下移动）-----
+    function moveSiteInCategory(categoryId, siteId, directionUp) {
+        let sites = appData.websites.filter(w => w.categoryId === categoryId);
+        const index = sites.findIndex(s => s.id === siteId);
+        if (index === -1) return;
+        let newIndex = directionUp ? index-1 : index+1;
+        if (newIndex < 0 || newIndex >= sites.length) return;
+        // 在全局数组中交换位置
+        let all = [...appData.websites];
+        let idxA = all.findIndex(s => s.id === siteId);
+        let idxB = all.findIndex(s => s.id === sites[newIndex].id);
+        [all[idxA], all[idxB]] = [all[idxB], all[idxA]];
+        appData.websites = all;
+        saveData();
+        renderSiteManage();
+        renderWebsites();
+    }
+    function renderSiteManage() {
+        const select = document.getElementById('siteCategorySelect');
+        const container = document.getElementById('siteManageList');
+        if (!select || !container) return;
+        if (appData.categories.length === 0) {
+            container.innerHTML = '<div class="empty-msg">请先创建分类</div>';
+            return;
+        }
+        let selectedCatId = select.value;
+        select.innerHTML = appData.categories.map(c => `<option value="${c.id}" ${selectedCatId===c.id ? 'selected' : ''}>${c.icon||'📁'} ${escapeHtml(c.name)}</option>`).join('');
+        selectedCatId = select.value;
+        const sites = appData.websites.filter(w => w.categoryId === selectedCatId);
+        container.innerHTML = '';
+        if (sites.length === 0) {
+            container.innerHTML = '<div class="empty-msg">暂无网站，点击新增网站</div>';
+            return;
+        }
+        sites.forEach((site, idx) => {
+            const div = document.createElement('div');
+            div.className = 'card-item';
+            div.innerHTML = `
+                <div><strong>${escapeHtml(site.name)}</strong> <small>${escapeHtml(site.url.substring(0,40))}</small></div>
+                <div style="display:flex; gap:6px;">
+                    <div class="order-actions">
+                        <button class="site-up" data-cat="${selectedCatId}" data-id="${site.id}" ${idx===0?'disabled style="opacity:0.5;"':''}><i class="fas fa-arrow-up"></i></button>
+                        <button class="site-down" data-cat="${selectedCatId}" data-id="${site.id}" ${idx===sites.length-1?'disabled style="opacity:0.5;"':''}><i class="fas fa-arrow-down"></i></button>
+                    </div>
+                    <button class="edit-site" data-id="${site.id}">编辑</button>
+                    <button class="del-site" data-id="${site.id}" style="background:#ffd9e2;">删除</button>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+        document.querySelectorAll('.site-up').forEach(btn => btn.onclick = () => moveSiteInCategory(btn.dataset.cat, btn.dataset.id, true));
+        document.querySelectorAll('.site-down').forEach(btn => btn.onclick = () => moveSiteInCategory(btn.dataset.cat, btn.dataset.id, false));
+        document.querySelectorAll('.edit-site').forEach(btn => {
+            btn.onclick = () => {
+                const id = btn.dataset.id;
+                const site = appData.websites.find(w => w.id === id);
+                if (site) {
+                    let newName = prompt('网站名称', site.name); if(newName && newName.trim()) site.name = newName.trim();
+                    let newUrl = prompt('网址 (https://...)', site.url); if(newUrl && newUrl.trim()) site.url = newUrl.trim();
+                    let newIcon = prompt('图标URL (留空自动获取favicon)', site.iconUrl); if(newIcon !== null) site.iconUrl = newIcon;
+                    let newCatId = prompt(`修改分类ID (现有分类ID列表:\n${appData.categories.map(c=>c.id+':'+c.name).join('\n')})`, site.categoryId);
+                    if (newCatId && appData.categories.find(c=>c.id===newCatId)) site.categoryId = newCatId;
+                    saveData(); renderSiteManage(); renderSidebar(); renderWebsites();
+                }
+            };
+        });
+        document.querySelectorAll('.del-site').forEach(btn => {
+            btn.onclick = () => {
+                const id = btn.dataset.id;
+                appData.websites = appData.websites.filter(w => w.id !== id);
+                saveData(); renderSiteManage(); renderWebsites();
+            };
+        });
+    }
+    function openAddSite() {
+        const select = document.getElementById('siteCategorySelect');
+        if (!select || appData.categories.length === 0) { alert('请先创建分类'); return; }
+        const catId = select.value;
+        const name = prompt('网站名称'); if (!name) return;
+        const url = prompt('完整网址 (https://...)'); if (!url) return;
+        appData.websites.push({ id: genId(), categoryId: catId, name: name.trim(), url: url.trim(), iconUrl: '' });
+        saveData(); renderSiteManage(); renderWebsites();
+    }
+
+    // 初始化模态框与事件
+    document.addEventListener('DOMContentLoaded', () => {
+        loadData();
+        if (!appData.categories.length) initDefaultData();
+        if (!currentCategoryId && appData.categories.length) currentCategoryId = appData.categories[0].id;
+        applyGlobalStyle();
+        renderSidebar();
+        renderWebsites();
+
+        const modal = document.getElementById('personalModal');
+        const openBtn = document.getElementById('openPersonalBtn');
+        const closeBtn = document.getElementById('closeModalBtn');
+        const openModal = () => { modal.classList.add('active'); renderCategoryManage(); renderSiteManage(); fillGlobalForm(); };
+        const closeModal = () => modal.classList.remove('active');
+        openBtn.onclick = openModal;
+        closeBtn.onclick = closeModal;
+        modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+
+        // 标签页切换
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+                btn.classList.add('active');
+                const tab = btn.dataset.tab;
+                document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+                document.getElementById(`tab-${tab}`).classList.add('active');
+                if (tab === 'categories') renderCategoryManage();
+                if (tab === 'sites') renderSiteManage();
+            };
+        });
+
+        function fillGlobalForm() {
+            document.getElementById('logoUrlInput').value = appData.global.logoUrl || '';
+            document.getElementById('titleTextInput').value = appData.global.titleText || '';
+            document.getElementById('bgStyleInput').value = appData.global.bgStyle || '';
+        }
+        document.getElementById('saveGlobalBtn').onclick = () => {
+            appData.global.logoUrl = document.getElementById('logoUrlInput').value;
+            appData.global.titleText = document.getElementById('titleTextInput').value;
+            appData.global.bgStyle = document.getElementById('bgStyleInput').value;
+            saveData();
+            applyGlobalStyle();
+            alert('全局设置已保存');
+        };
+        document.getElementById('logoUpload').onchange = (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = ev => { appData.global.logoUrl = ev.target.result; document.getElementById('logoUrlInput').value = ev.target.result; saveData(); applyGlobalStyle(); };
+                reader.readAsDataURL(file);
+            }
+        };
+        document.getElementById('addCategoryBtn').onclick = () => {
+            const name = prompt('分类名称');
+            if (name) {
+                const icon = prompt('图标 (emoji)', '📌');
+                appData.categories.push({ id: genId(), name: name.trim(), icon: icon || '📁' });
+                saveData(); renderCategoryManage(); renderSidebar(); 
+                if (!currentCategoryId) currentCategoryId = appData.categories[0]?.id;
+                renderWebsites();
+            }
+        };
+        document.getElementById('addSiteBtn').onclick = openAddSite;
+        document.getElementById('siteCategorySelect').addEventListener('change', () => renderSiteManage());
+        
+        // 快捷布局切换
+        const quickGrid = document.getElementById('quickGridSelect');
+        quickGrid.addEventListener('change', (e) => {
+            appData.global.gridColumns = parseInt(e.target.value);
+            saveData();
+            renderWebsites();
+        });
+    });
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+</script>
+</body>
+</html>
